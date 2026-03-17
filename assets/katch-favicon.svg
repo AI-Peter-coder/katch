@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#08111d"/>
+      <stop offset="35%" stop-color="#0e2f58"/>
+      <stop offset="72%" stop-color="#154c8d"/>
+      <stop offset="100%" stop-color="#050a13"/>
+    </linearGradient>
+
+    <radialGradient id="bgGlow" cx="50%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#57d0ff" stop-opacity="0.55"/>
+      <stop offset="38%" stop-color="#2193f0" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="coinGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe27a"/>
+      <stop offset="100%" stop-color="#f7931a"/>
+    </linearGradient>
+
+    <linearGradient id="plateGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0a2140"/>
+      <stop offset="100%" stop-color="#123f79"/>
+    </linearGradient>
+
+    <linearGradient id="kGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe28d"/>
+      <stop offset="55%" stop-color="#ffbc54"/>
+      <stop offset="100%" stop-color="#f7931a"/>
+    </linearGradient>
+
+    <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#52d0ff" flood-opacity="0.42"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="14" flood-color="#f8a533" flood-opacity="0.36"/>
+    </filter>
+
+    <filter id="coinGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#ffcf57" flood-opacity="0.8"/>
+    </filter>
+
+    <filter id="panelShadow" x="-60%" y="-60%" width="220%" height="220%">
+      <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#020814" flood-opacity="0.52"/>
+    </filter>
+  </defs>
+
+  <!-- outer frame -->
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)"/>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bgGlow)"/>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="none" stroke="#8ad9ff" stroke-opacity="0.16"/>
+
+  <!-- subtle sparkles -->
+  <g opacity="0.9" fill="#b8efff">
+    <circle cx="34" cy="38" r="2.2"/>
+    <circle cx="206" cy="40" r="2.1"/>
+    <circle cx="228" cy="70" r="1.6"/>
+    <circle cx="50" cy="86" r="1.8"/>
+    <circle cx="198" cy="188" r="1.8"/>
+  </g>
+
+  <!-- chart line similar to original vibe -->
+  <g opacity="0.23" stroke="#8de1ff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28 172 L58 150 L84 158 L110 116 L136 128 L162 100 L190 114 L226 74"/>
+  </g>
+
+  <!-- circular orbit accent like source -->
+  <path d="M58 124c16-54 84-80 138-44" fill="none" stroke="#f4b13d" stroke-width="7" stroke-linecap="round" opacity="0.92"/>
+  <circle cx="58" cy="124" r="5.5" fill="#ffd36a"/>
+  <circle cx="196" cy="78" r="5.5" fill="#ffd36a"/>
+
+  <!-- bitcoin coin kept from original feel -->
+  <g filter="url(#coinGlow)">
+    <circle cx="58" cy="64" r="24" fill="url(#coinGrad)" stroke="#ffeaa0" stroke-width="3"/>
+    <text x="58" y="73" text-anchor="middle" font-size="25" font-weight="900" fill="#654000" font-family="Arial Black, Arial, Helvetica, sans-serif">₿</text>
+  </g>
+
+  <!-- brand plaque where original Katch word sits -->
+  <g filter="url(#panelShadow)">
+    <rect x="46" y="104" width="164" height="88" rx="28" fill="url(#plateGrad)" fill-opacity="0.96"/>
+    <rect x="46" y="104" width="164" height="88" rx="28" fill="none" stroke="#79d7ff" stroke-opacity="0.22"/>
+  </g>
+
+  <!-- central K only, preserving original word location -->
+  <g filter="url(#softGlow)">
+    <text x="128" y="171" text-anchor="middle" font-size="102" font-weight="900" fill="url(#kGrad)" stroke="#fff0ba" stroke-opacity="0.34" stroke-width="2" font-family="Arial Black, Arial, Helvetica, sans-serif">K</text>
+  </g>
+</svg>

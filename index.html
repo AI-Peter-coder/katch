@@ -1,0 +1,2536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>接上涨，躲暴跌</title>
+  <link rel="icon" type="image/jpeg" href="assets/katch-favicon-original.jpg">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #172033, #0b1020 55%, #05070f);
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 24px;
+      position: relative;
+      overflow-x: hidden;
+    }
+    .layout {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+    .wrap {
+      text-align: center;
+      width: min(420px, calc(100vw - 48px));
+      max-width: 100%;
+      position: relative;
+      flex: 0 0 auto;
+    }
+    .game-shell {
+      width: min(420px, calc(100vw - 48px));
+      aspect-ratio: 420 / 700;
+      position: relative;
+      margin: 0 auto;
+      max-height: min(80vh, 700px);
+    }
+    .wrap.mobile-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+.game-stage {
+      width: 100%;
+      height: 100%;
+      margin: 0 auto;
+      position: relative;
+      transform-origin: top center;
+    }
+    .lang-control {
+      position: fixed;
+      top: 16px;
+      right: 18px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(10,15,28,.84), rgba(7,12,22,.74));
+      border: 1px solid rgba(133, 207, 255, .14);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 28px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.05);
+      color: #fff;
+      font-size: 13px;
+      flex-wrap: wrap;
+      max-width: min(420px, calc(100vw - 24px));
+    }
+    .lang-control::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(74,193,255,.08), rgba(247,147,26,.05));
+    }
+    .lang-control > * { position: relative; z-index: 1; }
+    .lang-control select {
+      background: rgba(255,255,255,.075);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 10px;
+      padding: 6px 10px;
+      min-width: 92px;
+      font-size: 13px;
+      outline: none;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+    }
+    .lang-control select:hover {
+      border-color: rgba(255,255,255,.24);
+      background: rgba(255,255,255,.11);
+    }
+    .lang-control select option {
+      color: #000;
+    }
+    .brand-badge {
+      position: fixed;
+      top: 16px;
+      left: 18px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(10,15,28,.86), rgba(7,12,22,.76));
+      border: 1px solid rgba(133, 207, 255, .14);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 28px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.05);
+      color: #fff;
+      text-align: left;
+      overflow: hidden;
+    }
+    .brand-badge::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(74,193,255,.08), rgba(247,147,26,.06));
+    }
+    .brand-badge > * { position: relative; z-index: 1; }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: block;
+      flex: 0 0 auto;
+      box-shadow: 0 8px 18px rgba(0,0,0,.26);
+      outline: 1px solid rgba(255,255,255,.08);
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: .25px;
+      color: #fff;
+    }
+    .brand-slogan {
+      margin-top: 4px;
+      font-size: 11px;
+      color: rgba(255,255,255,.68);
+      white-space: nowrap;
+      letter-spacing: .1px;
+    }
+    canvas {
+      background: linear-gradient(180deg, #0d1426, #060913);
+      border: 1px solid rgba(123, 213, 255, .16);
+      border-radius: 18px;
+      box-shadow: 0 22px 70px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.04);
+      width: 420px;
+      height: 700px;
+      max-width: 100%;
+      display: block;
+      margin: 0 auto;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .tips {
+      margin-top: 12px;
+      color: rgba(255,255,255,.82);
+      line-height: 1.75;
+      font-size: 14px;
+      width: 100%;
+      text-align: center;
+    }
+    .tips-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: nowrap;
+      margin-top: 6px;
+      white-space: nowrap;
+    }
+    .tips-sep {
+      color: rgba(255,255,255,.4);
+    }
+    .kbd {
+      display: inline-block;
+      padding: 2px 8px;
+      border: 1px solid rgba(255,255,255,.25);
+      border-bottom-width: 3px;
+      border-radius: 8px;
+      margin: 0 4px;
+      background: rgba(255,255,255,.06);
+    }
+    .up { color: #57cc99; }
+    .down { color: #ff595e; }
+    .warn { color: #ffd166; }
+    .donate-panel {
+      width: 280px;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 20px 60px rgba(0,0,0,.25);
+      backdrop-filter: blur(8px);
+      text-align: left;
+      position: absolute;
+      left: calc(50% + 250px);
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .mobile-donate {
+      display: none;
+      position: fixed;
+      right: 14px;
+      bottom: 16px;
+      z-index: 30;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(247,147,26,.95), rgba(226,118,22,.95));
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.18);
+      box-shadow: 0 12px 28px rgba(0,0,0,.28);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mobile-donate-panel {
+      display: none !important;
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 70px;
+      z-index: 35;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(10,14,26,.94);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 18px 42px rgba(0,0,0,.34);
+      color: #fff;
+    }
+    .mobile-donate-panel.show {
+      display: block !important;
+    }
+    .mobile-donate-close {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      color: rgba(255,255,255,.72);
+      font-size: 18px;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+    }
+    .mobile-donate-panel img {
+      width: 100%;
+      max-width: 260px;
+      display: block;
+      margin: 12px auto 10px;
+      border-radius: 12px;
+      background: #fff;
+    }
+    .mobile-donate-panel h4 {
+      margin: 0 24px 6px 0;
+      font-size: 17px;
+    }
+    .mobile-donate-panel p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: rgba(255,255,255,.82);
+    }
+    .donate-panel h3 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+    .donate-panel p {
+      margin: 0;
+      color: rgba(255,255,255,.82);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    .donate-qr {
+      width: 100%;
+      margin: 14px 0 12px;
+      border-radius: 14px;
+      display: block;
+      border: 1px solid rgba(255,255,255,.12);
+      background: #fff;
+    }
+    .donate-badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(247,147,26,.14);
+      border: 1px solid rgba(247,147,26,.32);
+      color: #ffd166;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+    .donate-footnote {
+      margin-top: 10px;
+      font-size: 12px;
+      color: rgba(255,255,255,.62);
+    }
+    .copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, rgba(31,173,100,.97), rgba(20,133,75,.97));
+      color: #f6fff8;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 14px 30px rgba(11,92,51,.30);
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease;
+    }
+    .copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-4px);
+    }
+
+    .mobile-controls {
+      display: none;
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 34;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .mobile-bottom-panel {
+      display: none;
+      position: static;
+      width: 100%;
+      margin: 12px auto 0;
+      padding: 13px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(11,16,31,.96), rgba(7,12,24,.9));
+      border: 1px solid rgba(150,216,255,.14);
+      box-shadow: 0 18px 42px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.05);
+      backdrop-filter: blur(14px);
+      box-sizing: border-box;
+    }
+    .mobile-bottom-row {
+      display: grid;
+      gap: 9px;
+      margin-top: 9px;
+    }
+    .mobile-bottom-row.top {
+      grid-template-columns: 1fr 1fr;
+      margin-top: 0;
+    }
+    .mobile-bottom-row.actions {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .mobile-bottom-row.meta {
+      grid-template-columns: 1fr;
+    }
+    .mobile-bottom-panel select,
+    .mobile-bottom-panel button {
+      width: 100%;
+      appearance: none;
+      border: 1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.06));
+      color: #fff;
+      border-radius: 15px;
+      min-height: 46px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 6px 18px rgba(0,0,0,.14);
+    }
+    .mobile-bottom-panel select option { color:#000; }
+    .mobile-select-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .mobile-select-wrap select {
+      width: 100%;
+      position: relative;
+      z-index: 1;
+      background: rgba(255,255,255,.08);
+      appearance: none;
+      -webkit-appearance: none;
+      color: transparent;
+      text-shadow: none;
+      caret-color: transparent;
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+    .mobile-select-arrow {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 3;
+      pointer-events: none;
+      color: rgba(255,255,255,.72);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .mobile-select-closed-label {
+      display: block;
+      position: absolute;
+      left: 12px;
+      right: 34px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      pointer-events: none;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mobile-hint {
+      text-align: center;
+      font-size: 11.5px;
+      color: rgba(255,255,255,.64);
+      line-height: 1.35;
+      letter-spacing: .01em;
+      padding-top: 2px;
+    }
+
+    .mobile-bottom-row.top {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .mobile-bottom-row.top select,
+    .mobile-bottom-row.actions button {
+      min-width: 0;
+      width: 100%;
+    }
+    .mobile-bottom-row.top option {
+      text-align: left;
+    }
+    .mobile-bottom-row.actions button {
+      padding: 10px 6px;
+      font-size: 12px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: .01em;
+    }
+    .mobile-bottom-row.actions button:active,
+    .mobile-bottom-row.top select:active {
+      transform: translateY(1px) scale(.995);
+    }
+    .mobile-bottom-panel.lang-zh .mobile-bottom-row.actions {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .mobile-bottom-panel.lang-zh .mobile-bottom-row.actions button:nth-child(5) {
+      grid-column: 2 / 4;
+    }
+    .mobile-bottom-panel.lang-en .mobile-bottom-row.actions {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .mobile-bottom-panel.lang-en .mobile-bottom-row.actions button {
+      font-size: 11px;
+      padding: 10px 6px;
+    }
+    .mobile-bottom-panel.lang-en .mobile-bottom-row.actions button:nth-child(1) {
+      grid-column: 1 / 3;
+    }
+    .mobile-bottom-panel.lang-en .mobile-bottom-row.actions button:nth-child(2) {
+      grid-column: 3 / 5;
+    }
+    .mobile-bottom-panel.lang-en .mobile-bottom-row.actions button:nth-child(3) {
+      grid-column: 5 / 7;
+    }
+    .mobile-bottom-panel.lang-en .mobile-bottom-row.actions button:nth-child(4) {
+      grid-column: 1 / 4;
+    }
+    .mobile-bottom-panel.lang-en .mobile-bottom-row.actions button:nth-child(5) {
+      grid-column: 4 / 7;
+    }
+    .share-fallback {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(2,6,18,.72);
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+    }
+    .share-fallback.show {
+      display: flex;
+    }
+    .share-fallback-card {
+      width: min(460px, 100%);
+      background: linear-gradient(180deg, rgba(10,15,28,.98), rgba(7,12,22,.94));
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(0,0,0,.35);
+      padding: 16px;
+      color: #fff;
+    }
+    .share-fallback-card h4 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+    .share-fallback-card p {
+      margin: 0 0 10px;
+      color: rgba(255,255,255,.78);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .share-fallback-card textarea {
+      width: 100%;
+      min-height: 220px;
+      resize: vertical;
+      box-sizing: border-box;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color: #fff;
+      padding: 12px;
+      font: inherit;
+    }
+    @media (hover: none) and (pointer: coarse) {
+      .share-fallback-card {
+        width: min(520px, 100%);
+      }
+      .share-fallback-card textarea {
+        min-height: 280px;
+      }
+    }
+    .share-fallback-actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+    .share-fallback-actions button {
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font: inherit;
+      font-weight: 700;
+    }
+    .mobile-start-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 22%, rgba(247,147,26,.14), rgba(5,8,18,.82) 34%, rgba(5,8,18,.92) 100%);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .mobile-start-overlay.show {
+      display: flex;
+    }
+    .mobile-start-card {
+      width: min(286px, 100%);
+      padding: 20px 18px 18px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.055));
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 20px 46px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.05);
+      backdrop-filter: blur(10px);
+    }
+    .mobile-start-card h3 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      letter-spacing: .01em;
+    }
+    .mobile-start-card p {
+      margin: 0 0 14px;
+      color: rgba(255,255,255,.76);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .mobile-start-btn {
+      width: 100%;
+      min-height: 48px;
+      border: 0;
+      border-radius: 15px;
+      background: linear-gradient(180deg, #f7a531, #ea8217 62%, #dc6e13);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: .02em;
+      box-shadow: 0 14px 30px rgba(247,147,26,.28), inset 0 1px 0 rgba(255,255,255,.22);
+    }
+    .mobile-control-btn {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,.16);
+      background: linear-gradient(180deg, rgba(10,15,28,.92), rgba(7,12,22,.86));
+      color: #fff;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0,0,0,.28);
+      min-width: 84px;
+    }
+    .mobile-control-btn:active {
+      transform: translateY(1px) scale(.99);
+    }
+    @media (max-width: 900px) {
+      body {
+        padding: 18px;
+        align-items: flex-start;
+      }
+      .brand-badge,
+      .lang-control {
+        position: static;
+        margin: 0 auto 12px;
+      }
+      .layout {
+        padding-top: 12px;
+      }
+      .wrap {
+        width: min(420px, calc(100vw - 36px));
+      }
+      .donate-panel {
+        position: static;
+        transform: none;
+        width: min(420px, calc(100vw - 36px));
+        margin: 16px auto 0;
+      }
+    }
+
+    @media (max-height: 760px) {
+      body {
+        align-items: flex-start;
+        padding-top: 14px;
+        padding-bottom: 14px;
+      }
+      canvas {
+        max-height: min(72vh, 700px);
+      }
+      .tips {
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 12px;
+      }
+      .wrap,
+      .donate-panel {
+        width: min(420px, calc(100vw - 24px));
+      }
+      .tips {
+        font-size: 12px;
+        white-space: normal;
+      }
+      .tips-row {
+        gap: 6px;
+        flex-wrap: nowrap;
+      }
+      .kbd {
+        margin: 2px;
+        padding: 2px 6px;
+      }
+    }
+  
+
+    @media (max-width: 700px) {
+      .brand-badge,
+      .lang-control,
+      .donate-panel,
+      .mobile-controls,
+      .tips {
+        display: none !important;
+      }
+      .mobile-donate {
+        display: none !important;
+      }
+      .mobile-bottom-panel {
+        display: block !important;
+      }
+      .wrap {
+        width: min(420px, calc(100vw - 24px));
+        margin: 0 auto;
+      }
+      .game-shell {
+        width: min(76vw, 380px);
+        height: auto;
+        aspect-ratio: 420 / 700 !important;
+        margin: 0 auto;
+        flex: 0 0 auto;
+      }
+      canvas {
+        width: 100%;
+        height: 100%;
+      }
+      .mobile-bottom-panel {
+        width: min(76vw, 380px);
+      }
+      body {
+        padding: 10px 12px 18px;
+        align-items: flex-start;
+      }
+    }
+
+
+    @media (hover: none) and (pointer: coarse) {
+      .brand-badge,
+      .lang-control,
+      .donate-panel,
+      .mobile-controls,
+      .tips {
+        display: none !important;
+      }
+      .mobile-donate {
+        display: none !important;
+      }
+      .mobile-bottom-panel {
+        display: block !important;
+      }
+      .wrap {
+        width: min(420px, calc(100vw - 24px));
+        margin: 0 auto;
+      }
+      .game-shell {
+        width: min(76vw, 380px);
+        height: auto;
+        aspect-ratio: 420 / 700 !important;
+        margin: 0 auto;
+        flex: 0 0 auto;
+      }
+      canvas {
+        width: 100%;
+        height: 100%;
+      }
+      .mobile-bottom-panel {
+        width: min(76vw, 380px);
+      }
+      body {
+        padding: 10px 12px 18px;
+        align-items: flex-start;
+      }
+    }
+
+    @media (hover: none) and (pointer: coarse) and (orientation: landscape) {
+      .wrap.mobile-stack {
+        width: 100%;
+      }
+      .game-shell {
+        width: min(42vh, 380px) !important;
+        height: auto !important;
+        aspect-ratio: 420 / 700 !important;
+      }
+      .mobile-bottom-panel {
+        width: min(42vh, 380px) !important;
+      }
+    }
+
+</style>
+</head>
+<body>
+  <div class="brand-badge">
+    <img class="brand-logo" src="assets/katch-favicon-original.jpg" alt="Katch logo">
+    <div class="brand-text">
+      <div class="brand-title">Katch</div>
+      <div class="brand-slogan">Catch pumps. Dodge dumps.</div>
+    </div>
+  </div>
+
+  <div class="lang-control">
+    <label for="langSelect" id="langLabel">语言：</label>
+    <select id="langSelect">
+      <option value="zh">中文</option>
+      <option value="en">English</option>
+    </select>
+    <label for="difficultySelect" id="difficultyLabel">难度：</label>
+    <select id="difficultySelect">
+      <option value="easy">轻松 / Easy</option>
+      <option value="normal" selected>标准 / Normal</option>
+      <option value="hard">疯狂 / Hard</option>
+    </select>
+  </div>
+
+  <div id="copyToast" class="copy-toast">已复制到剪贴板</div>
+  <div id="shareFallback" class="share-fallback">
+    <div class="share-fallback-card">
+      <h4 id="shareFallbackTitle">手动复制分享内容</h4>
+      <p id="shareFallbackDesc">当前浏览器不允许自动复制。下面内容已准备好，长按或全选后复制即可。</p>
+      <textarea id="shareFallbackText" readonly></textarea>
+      <div class="share-fallback-actions">
+        <button id="shareFallbackCopy" type="button">再试一次复制</button>
+        <button id="shareFallbackClose" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+  <div class="mobile-controls">
+    <button id="mobilePauseBtn" class="mobile-control-btn" type="button">暂停</button>
+    <button id="mobileLeverageBtn" class="mobile-control-btn" type="button">杠杆</button>
+    <button id="mobileMuteBtn" class="mobile-control-btn" type="button">静音</button>
+  </div>
+  <button id="mobileDonateBtn" class="mobile-donate" type="button">☕ Donate</button>
+  <div id="mobileDonatePanel" class="mobile-donate-panel">
+    <button id="mobileDonateClose" class="mobile-donate-close" type="button">×</button>
+    <h4 id="mobileDonateTitle">觉得这游戏有点意思？</h4>
+    <p id="mobileDonateText1">如果你玩得上头，或者只是想支持一下这个抽象 K 线小游戏，可以直接扫描二维码，用稳定币请作者喝杯咖啡。</p>
+    <img src="assets/katch-donate-qr.jpg" alt="稳定币捐赠二维码" id="mobileDonateQr">
+    <p id="mobileDonateText2">支持随缘打赏，不影响游玩。你的一点点赞助，都会变成后续更离谱、更好玩的更新。</p>
+  </div>
+
+  <div class="layout">
+    <div class="wrap mobile-stack">
+      <div class="game-shell" id="gameShell"><canvas id="game" width="420" height="700" tabindex="0"></canvas>
+        <div id="mobileStartOverlay" class="mobile-start-overlay">
+          <div class="mobile-start-card">
+            <h3 id="mobileStartTitle">开始游戏</h3>
+            <p id="mobileStartDesc">点击开始，顺手把声音也准备好。</p>
+            <button id="mobileStartBtn" class="mobile-start-btn" type="button">开始</button>
+          </div>
+        </div></div>
+      <div class="mobile-bottom-panel" id="mobileBottomPanel">
+        <div class="mobile-bottom-row top">
+          <div class="mobile-select-wrap mobile-lang-wrap">
+            <select id="mobileLangSelect">
+              <option value="zh">中文</option>
+              <option value="en">English</option>
+            </select>
+            <span id="mobileLangClosedLabel" class="mobile-select-closed-label">Language</span>
+            <span class="mobile-select-arrow">▾</span>
+          </div>
+          <div class="mobile-select-wrap mobile-difficulty-wrap">
+            <select id="mobileDifficultySelect">
+              <option value="easy">轻松</option>
+              <option value="normal">标准</option>
+              <option value="hard">疯狂</option>
+            </select>
+            <span id="mobileDifficultyClosedLabel" class="mobile-select-closed-label">标准</span>
+            <span class="mobile-select-arrow">▾</span>
+          </div>
+        </div>
+        <div class="mobile-bottom-row actions">
+          <button id="mobilePauseBtn2" type="button">暂停</button>
+          <button id="mobileLeverageBtn2" type="button">杠杆</button>
+          <button id="mobileMuteBtn2" type="button">静音</button>
+          <button id="mobileRestartBtn2" type="button">重开</button>
+          <button id="mobileDonateBtn2" type="button">打赏</button>
+        </div>
+        <div class="mobile-bottom-row meta">
+          <div class="mobile-hint" id="mobileHint">按住角色拖动移动</div>
+        </div>
+      </div>
+
+      <div class="tips">
+        <div id="tipsLead">接住<span class="up">上涨 K 线</span>，躲开<span class="down">下跌 K 线</span>，小心<span class="warn">黑天鹅</span></div>
+        <div class="tips-row">
+          <span id="moveHint"><span class="kbd">←</span><span class="kbd">↑</span><span class="kbd">→</span><span class="kbd">↓</span> 移动</span>
+          <span class="tips-sep">｜</span>
+          <span id="boostHint"><span class="kbd">Shift</span> 加速</span>
+          <span class="tips-sep">｜</span>
+          <span id="pauseHint"><span class="kbd">空格</span> 暂停</span>
+        </div>
+        <div class="tips-row">
+          <span id="leverHint"><span class="kbd">X</span> 杠杆</span>
+          <span class="tips-sep">｜</span>
+          <span id="restartHint"><span class="kbd">R</span> 重开</span>
+          <span class="tips-sep">｜</span>
+          <span id="muteHint"><span class="kbd">M</span> 静音</span>
+        </div>
+      </div>
+    </div>
+
+    <aside class="donate-panel desktop-only">
+      <div class="donate-badge" id="donateBadge">☕ 支持开发</div>
+      <h3 id="donateTitle">觉得这游戏有点意思？</h3>
+      <p id="donateText1">如果你玩得上头，或者只是想支持一下这个抽象 K 线小游戏，可以直接扫描右侧二维码，用稳定币请作者喝杯咖啡。</p>
+      <img class="donate-qr" src="assets/katch-donate-qr.jpg" alt="稳定币捐赠二维码" id="donateQr">
+      <p id="donateText2">支持随缘打赏，不影响游玩。你的一点点赞助，都会变成后续更离谱、更好玩的更新。</p>
+      <div class="donate-footnote" id="donateFootnote">Stablecoin donation · Scan to donate</div>
+    </aside>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const gameShell = document.getElementById('gameShell');
+    const langSelect = document.getElementById('langSelect');
+    const difficultySelect = document.getElementById('difficultySelect');
+    const copyToast = document.getElementById('copyToast');
+    const shareFallback = document.getElementById('shareFallback');
+    const shareFallbackText = document.getElementById('shareFallbackText');
+    const shareFallbackCopy = document.getElementById('shareFallbackCopy');
+    const shareFallbackClose = document.getElementById('shareFallbackClose');
+    const mobileDonateBtn = document.getElementById('mobileDonateBtn');
+    const mobileDonatePanel = document.getElementById('mobileDonatePanel');
+    const mobileDonateClose = document.getElementById('mobileDonateClose');
+    const mobilePauseBtn = document.getElementById('mobilePauseBtn');
+    const mobileLeverageBtn = document.getElementById('mobileLeverageBtn');
+    const mobileMuteBtn = document.getElementById('mobileMuteBtn');
+    const mobileBottomPanel = document.getElementById('mobileBottomPanel');
+    const mobileLangSelect = document.getElementById('mobileLangSelect');
+    const mobileLangClosedLabel = document.getElementById('mobileLangClosedLabel');
+    const mobileDifficultyClosedLabel = document.getElementById('mobileDifficultyClosedLabel');
+    const mobileDifficultySelect = document.getElementById('mobileDifficultySelect');
+    const mobilePauseBtn2 = document.getElementById('mobilePauseBtn2');
+    const mobileLeverageBtn2 = document.getElementById('mobileLeverageBtn2');
+    const mobileMuteBtn2 = document.getElementById('mobileMuteBtn2');
+    const mobileDonateBtn2 = document.getElementById('mobileDonateBtn2');
+    const mobileRestartBtn2 = document.getElementById('mobileRestartBtn2');
+    const mobileStartOverlay = document.getElementById('mobileStartOverlay');
+    const mobileStartBtn = document.getElementById('mobileStartBtn');
+    const INITIAL_CAPITAL = 100;
+    const LEVERAGES = [1, 10, 20, 50, 100];
+    const DIFFICULTIES = {
+      easy: { spawnInterval: 36, speedMult: 0.88, dumpChance: 0.34, swanChance: 0.015 },
+      normal: { spawnInterval: 30, speedMult: 1.0, dumpChance: 0.42, swanChance: 0.03 },
+      hard: { spawnInterval: 24, speedMult: 1.18, dumpChance: 0.52, swanChance: 0.05 }
+    };
+
+    const I18N = {
+      zh: {
+        langLabel: '语言：',
+        difficultyLabel: '难度：',
+        easyOption: '轻松',
+        normalOption: '标准',
+        hardOption: '疯狂',
+        title: '接上涨，躲暴跌',
+        tipsLead: '接住<span class="up">上涨 K 线</span>，躲开<span class="down">下跌 K 线</span>，小心<span class="warn">黑天鹅</span>',
+        moveHint: '<span class="kbd">←</span><span class="kbd">↑</span><span class="kbd">→</span><span class="kbd">↓</span> 移动',
+        boostHint: '<span class="kbd">Shift</span> 加速',
+        pauseHint: '<span class="kbd">空格</span> 暂停',
+        leverHint: '<span class="kbd">X</span> 杠杆',
+        restartHint: '<span class="kbd">R</span> 重开',
+        muteHint: '<span class="kbd">M</span> 静音',
+        donateBadge: '☕ 支持开发',
+        donateTitle: '觉得这游戏有点意思？',
+        donateText1: '如果你玩得上头，或者只是想支持一下这个抽象 K 线小游戏，可以直接扫描右侧二维码，用稳定币请作者喝杯咖啡。',
+        donateText2: '支持随缘打赏，不影响游玩。你的一点点赞助，都会变成后续更离谱、更好玩的更新。',
+        donateFootnote: 'Stablecoin donation · Scan to donate',
+        donateAlt: '稳定币捐赠二维码',
+        capital: '资本',
+        currencyUnit: 'U',
+        timeLeft: '剩余时间',
+        pnl: '本局收益率',
+        combo: '连击',
+        bestCombo: '最高连击',
+        muted: '静音中',
+        soundOn: '有声模式',
+        paused: '状态：暂停',
+        running: '状态：进行中',
+        totalPnl: '累计涨跌幅',
+        initialCapital: '初始资本 100',
+        leverageNow: '当前杠杆',
+        pauseTitle: '已暂停',
+        pauseResume: '按空格继续',
+        gameOverLose: '本金亏完，出局',
+        gameOverWin: '时间到，结算',
+        finalCapital: '最终资本',
+        survivalTime: '存活时间',
+        finalLeverage: '最终杠杆',
+        bestComboLabel: '最佳连击',
+        loseMsg: '先别想着抄底暴富了，先去送外卖吧。',
+        winMsg: '100 秒撑住了，今天算你没白活。',
+        restartTip: '按 R 重开，再赌下一轮波动',
+        leverageFlash: '切换到 {x}x 杠杆',
+        swanFlash: '黑天鹅！-50%',
+        shareButton: '分享战绩',
+        copiedShare: '战绩已复制',
+        shareTitle: 'Katch 战绩',
+        shareLoseText: '我在 Katch 里 {sec}s 内做到了 {pnl}\n\n最终资本：{capital} {unit}\n收益率：{pnl}\n难度：{difficulty}\n\n你能超过我吗？\n{url}',
+        shareWinText: '我在 Katch 做到了 {pnl}\n\n最终资本：{capital} {unit}\n收益率：{pnl}\n难度：{difficulty}\n\n你能超过我吗？\n{url}',
+        diffEasy: '轻松',
+        diffNormal: '标准',
+        diffHard: '疯狂',
+        copyToastText: '✅ 已复制到剪贴板',
+        mobilePause: '暂停',
+        mobileLeverage: '杠杆',
+        mobileMute: '静音',
+        mobileDonate: '☕ 打赏',
+        mobileRestart: '重开',
+        mobileSoundOn: '有声',
+        mobileHint: '拖动BTC移动',
+        mobileLanguageOptionZh: 'Language',
+        mobileLanguageOptionEn: 'English',
+        shareFallbackTitle: '手动复制分享内容',
+        shareFallbackDesc: '当前浏览器不允许自动复制。下面内容已准备好，长按或全选后复制即可。',
+        shareFallbackCopy: '再试一次复制',
+        shareFallbackClose: '关闭',
+        mobileStartTitle: '开始游戏',
+        mobileStartDesc: '点击开始，顺手把声音也准备好。',
+        mobileStartButton: '开始'
+      },
+      en: {
+        langLabel: 'Language:',
+        difficultyLabel: 'Difficulty:',
+        easyOption: 'Easy',
+        normalOption: 'Normal',
+        hardOption: 'Hard',
+        title: 'Catch Pumps, Dodge Dumps',
+        tipsLead: 'Catch <span class="up">green candles</span>, dodge <span class="down">red candles</span>, beware the <span class="warn">black swan</span>',
+        moveHint: '<span class="kbd">←</span><span class="kbd">↑</span><span class="kbd">→</span><span class="kbd">↓</span> Move',
+        boostHint: '<span class="kbd">Shift</span> Boost',
+        pauseHint: '<span class="kbd">Space</span> Pause',
+        leverHint: '<span class="kbd">X</span> Leverage',
+        restartHint: '<span class="kbd">R</span> Restart',
+        muteHint: '<span class="kbd">M</span> Mute',
+        donateBadge: '☕ Donate the dev',
+        donateTitle: 'Enjoying this little chaos?',
+        donateText1: 'If this absurd candle-catching game made you smile, you can scan the QR code and buy the creator a coffee with stablecoin.',
+        donateText2: 'Totally optional. Any donation helps fund even more ridiculous updates.',
+        donateFootnote: 'Stablecoin donation · Scan to donate',
+        donateAlt: 'Stablecoin donation QR code',
+        capital: 'Capital',
+        currencyUnit: '$',
+        timeLeft: 'Time left',
+        pnl: 'PnL',
+        combo: 'Combo',
+        bestCombo: 'Best combo',
+        muted: 'Muted',
+        soundOn: 'Sound on',
+        paused: 'Status: Paused',
+        running: 'Status: Live',
+        totalPnl: 'Total return',
+        initialCapital: 'Initial capital 100',
+        leverageNow: 'Leverage',
+        pauseTitle: 'Paused',
+        pauseResume: 'Press Space to continue',
+        gameOverLose: 'Bankrupt. Game over.',
+        gameOverWin: 'Time\'s up. Final results.',
+        finalCapital: 'Final Capital',
+        survivalTime: 'Time Survived',
+        finalLeverage: 'Final Leverage',
+        bestComboLabel: 'Best Combo',
+        loseMsg: 'Your portfolio got cooked. Time to work the fryer.',
+        winMsg: 'You survived 100 seconds. Not bad.',
+        restartTip: 'Press R to run it back',
+        leverageFlash: 'Switched to {x}x leverage',
+        swanFlash: 'Black swan! -50%',
+        shareButton: 'Share',
+        copiedShare: 'Score copied to clipboard',
+        shareTitle: 'Katch Score',
+        shareLoseText: 'I hit {pnl} in {sec}s on Katch\n\nFinal Capital: {unit}{capital}\nReturn: {pnl}\nDifficulty: {difficulty}\n\nCan you beat me?\n{url}',
+        shareWinText: 'I reached {pnl} in Katch\n\nFinal Capital: {unit}{capital}\nReturn: {pnl}\nDifficulty: {difficulty}\n\nCan you beat me?\n{url}',
+        diffEasy: 'Easy',
+        diffNormal: 'Normal',
+        diffHard: 'Hard',
+        copyToastText: '✅ Copied to clipboard',
+        mobilePause: 'Pause',
+        mobileLeverage: 'Leverage',
+        mobileMute: 'Mute',
+        mobileDonate: '☕ Donate',
+        mobileSoundOn: 'Sound On',
+        mobileRestart: 'Restart',
+        mobileHint: 'Drag BTC to move',
+        mobileLanguageOptionZh: 'Language',
+        mobileLanguageOptionEn: 'English',
+        shareFallbackTitle: 'Copy share text manually',
+        shareFallbackDesc: 'This browser blocked automatic copy. The share text is ready below — select and copy it manually.',
+        shareFallbackCopy: 'Try copy again',
+        shareFallbackClose: 'Close',
+        mobileStartTitle: 'Start',
+        mobileStartDesc: 'Tap start to begin with sound ready.',
+        mobileStartButton: 'Start',
+        fastFoodBadge: 'SHIFT',
+        fastFoodName: 'BURGR',
+        fastFoodApron: 'CREW'
+      }
+    };
+
+    const GAME_DURATION = 100;
+
+    const state = {
+      keys: {}, stars: [], items: [], particles: [],
+      frame: 0, capital: INITIAL_CAPITAL, gameOver: false, won: false,
+      paused: false, spawnRate: 30, muted: false, audioCtx: null,
+      combo: 0, bestCombo: 0, pnlPct: 0, pauseLatch: false,
+      leverageIdx: 0, leverageLatch: false, flashText: '' , flashColor: '#fff', flashTimer: 0,
+      startTimeMs: null, elapsedSec: 0, timeLeft: GAME_DURATION,
+      pausedAtMs: null, totalPausedMs: 0,
+      finalElapsedSec: null,
+      lang: 'zh',
+      difficulty: 'normal',
+      shareButtons: [],
+      hoveredShareButton: null,
+      touchActive: false,
+      mobileStarted: false,
+      dragPlayerActive: false,
+      dragOffsetX: 0,
+      dragOffsetY: 0
+    };
+
+    const player = {
+      x: canvas.width / 2,
+      y: canvas.height - 70,
+      w: 76,
+      h: 18,
+      vx: 0,
+      vy: 0,
+      accelX: 0.9,
+      accelY: 0.75,
+      frictionX: 0.82,
+      frictionY: 0.84,
+      maxSpeedX: 7.4,
+      maxSpeedY: 4.8,
+      boostMaxSpeedX: 13.5,
+      boostMaxSpeedY: 8.2
+    };
+
+    function syncDesktopShellSize() {
+      if (!gameShell) return;
+      if (isTouchMobileLayout()) {
+        gameShell.style.width = '';
+        gameShell.style.height = '';
+        canvas.style.width = '';
+        canvas.style.height = '';
+        return;
+      }
+      gameShell.style.width = '';
+      gameShell.style.height = '';
+      canvas.style.width = '';
+      canvas.style.height = '';
+    }
+
+    state.mobileStarted = !isTouchMobileLayout();
+
+    syncDesktopShellSize();
+    addEventListener('resize', syncDesktopShellSize, { passive: true });
+    addEventListener('orientationchange', syncDesktopShellSize, { passive: true });
+
+    for (let i = 0; i < 90; i++) {
+      state.stars.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random()*2+0.5, v: Math.random()*1.2+0.4 });
+    }
+
+    function t(key) { return I18N[state.lang][key]; }
+    function tf(key, vars = {}) {
+      let s = t(key);
+      for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, v);
+      return s;
+    }
+
+    function formatCapital(value) {
+      const n = Math.max(0, Number(value) || 0);
+      if (n >= 1e12) return `${stripTrailing((n / 1e12).toFixed(2))}T`;
+      if (n >= 1e9) return `${stripTrailing((n / 1e9).toFixed(2))}B`;
+      if (n >= 1e6) return `${stripTrailing((n / 1e6).toFixed(2))}M`;
+      return n.toFixed(2);
+    }
+
+    function stripTrailing(s) {
+      return s.replace(/\.0+$/, '').replace(/(\.\d*[1-9])0+$/, '$1');
+    }
+
+    function difficultyLabelForShare() {
+      return t(state.difficulty === 'easy' ? 'diffEasy' : state.difficulty === 'hard' ? 'diffHard' : 'diffNormal');
+    }
+
+    function currentShareUrl() {
+      return 'https://katch.fun';
+    }
+
+    function buildShareText() {
+      const sec = state.finalElapsedSec ?? state.elapsedSec;
+      const capital = formatCapital(state.capital);
+      const pnl = `${state.pnlPct >= 0 ? '+' : ''}${state.pnlPct.toFixed(2)}%`;
+      const tpl = state.won ? t('shareWinText') : t('shareLoseText');
+      return tpl
+        .replaceAll('{sec}', sec)
+        .replaceAll('{capital}', capital)
+        .replaceAll('{unit}', t('currencyUnit'))
+        .replaceAll('{pnl}', pnl)
+        .replaceAll('{difficulty}', difficultyLabelForShare())
+        .replaceAll('{url}', currentShareUrl());
+    }
+
+    let toastTimer = null;
+
+    function showCopyToast(msg) {
+      copyToast.textContent = msg || t('copyToastText');
+      copyToast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => copyToast.classList.remove('show'), 1400);
+    }
+
+    async function copyText(textToCopy, okMsg) {
+      let copied = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(textToCopy);
+          copied = true;
+        }
+      } catch {}
+      if (!copied) {
+        const ta = document.createElement('textarea');
+        ta.value = textToCopy;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { copied = document.execCommand('copy'); } catch {}
+        ta.remove();
+      }
+      if (copied) {
+        flash(okMsg, '#57cc99');
+        showCopyToast(okMsg);
+      } else {
+        openShareFallback(textToCopy);
+        flash('复制失败', '#ff595e');
+      }
+    }
+
+    function openShareFallback(text) {
+      if (!shareFallback || !shareFallbackText) return;
+      shareFallbackText.value = text;
+      shareFallback.classList.add('show');
+    }
+
+    async function tryNativeOrClipboard(text) {
+      if (navigator.share) {
+        try {
+          await navigator.share({ text });
+          return 'shared';
+        } catch (err) {
+          if (err && err.name === 'AbortError') return 'cancelled';
+        }
+      }
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return 'copied';
+        }
+      } catch (err) {}
+      return 'failed';
+    }
+
+    async function shareResult() {
+      const textToShare = buildShareText();
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(textToShare);
+          showCopyToast(t('copyToastText'));
+          return;
+        }
+      } catch (err) {}
+      await copyText(textToShare, t('copyToastText'));
+      if (shareFallback && shareFallbackText && !shareFallback.classList.contains('show')) {
+        return;
+      }
+      if (shareFallback && shareFallbackText) openShareFallback(textToShare);
+    }
+
+    function currentLeverage() { return LEVERAGES[state.leverageIdx]; }
+    function currentDifficulty() { return DIFFICULTIES[state.difficulty] || DIFFICULTIES.normal; }
+    function difficultyLabel() { return t(state.difficulty === 'easy' ? 'easyOption' : state.difficulty === 'hard' ? 'hardOption' : 'normalOption'); }
+    function isTouchMobileLayout() {
+      return window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    }
+
+    function refreshMobileSelectDisplay() {
+      if (!mobileDifficultySelect) return;
+      const plain = [t('easyOption'), t('normalOption'), t('hardOption')];
+      const values = ['easy', 'normal', 'hard'];
+      plain.forEach((label, i) => {
+        mobileDifficultySelect.options[i].text = label;
+        mobileDifficultySelect.options[i].value = values[i];
+      });
+      mobileDifficultySelect.value = state.difficulty;
+      if (mobileDifficultyClosedLabel) mobileDifficultyClosedLabel.textContent = difficultyLabel();
+    }
+
+    function refreshMobileControlLabels() {
+      if (mobileMuteBtn2) mobileMuteBtn2.textContent = state.muted ? t('mobileSoundOn') : t('mobileMute');
+      if (mobilePauseBtn2) mobilePauseBtn2.textContent = state.paused ? (state.lang === 'en' ? 'Resume' : '继续') : t('mobilePause');
+      if (mobileRestartBtn2) mobileRestartBtn2.textContent = t('mobileRestart');
+      if (mobileLeverageBtn2) mobileLeverageBtn2.textContent = t('mobileLeverage');
+      if (mobileDonateBtn2) mobileDonateBtn2.textContent = t('mobileDonate');
+    }
+
+    function releaseControlFocus(control) {
+      setTimeout(() => {
+        if (document.activeElement === control) control.blur();
+        canvas.focus?.();
+      }, 0);
+    }
+
+    function applyLanguage() {
+      document.title = t('title');
+      document.getElementById('langLabel').textContent = 'Language';
+      document.getElementById('difficultyLabel').textContent = t('difficultyLabel');
+      difficultySelect.options[0].text = t('easyOption');
+      difficultySelect.options[1].text = t('normalOption');
+      difficultySelect.options[2].text = t('hardOption');
+      langSelect.value = state.lang;
+      difficultySelect.value = state.difficulty;
+      document.getElementById('tipsLead').innerHTML = t('tipsLead');
+      document.getElementById('moveHint').innerHTML = t('moveHint');
+      document.getElementById('boostHint').innerHTML = t('boostHint');
+      document.getElementById('pauseHint').innerHTML = t('pauseHint');
+      document.getElementById('leverHint').innerHTML = t('leverHint');
+      document.getElementById('restartHint').innerHTML = t('restartHint');
+      document.getElementById('muteHint').innerHTML = t('muteHint');
+      document.getElementById('donateBadge').textContent = t('donateBadge');
+      document.getElementById('donateTitle').textContent = t('donateTitle');
+      document.getElementById('donateText1').textContent = t('donateText1');
+      document.getElementById('donateText2').textContent = t('donateText2');
+      document.getElementById('donateFootnote').textContent = t('donateFootnote');
+      document.getElementById('donateQr').alt = t('donateAlt');
+      if (isTouchMobileLayout()) {
+        I18N.zh.pauseResume = '';
+        I18N.en.pauseResume = '';
+      }
+      mobileDonateBtn.textContent = state.lang === 'en' ? '☕ Donate' : '☕ 打赏';
+      if (mobilePauseBtn2) mobilePauseBtn2.textContent = t('mobilePause');
+      if (mobileLeverageBtn2) mobileLeverageBtn2.textContent = t('mobileLeverage');
+      if (mobileMuteBtn2) mobileMuteBtn2.textContent = t('mobileMute');
+      if (mobileDonateBtn2) mobileDonateBtn2.textContent = t('mobileDonate');
+      if (mobileRestartBtn2) mobileRestartBtn2.textContent = t('mobileRestart');
+      if (document.getElementById('mobileHint')) document.getElementById('mobileHint').textContent = t('mobileHint');
+      if (mobileLangSelect) {
+        mobileLangSelect.options[0].text = '中文';
+        mobileLangSelect.options[1].text = 'English';
+        mobileLangSelect.value = state.lang;
+      }
+      if (mobileLangClosedLabel) {
+        mobileLangClosedLabel.textContent = 'Language';
+      }
+      if (mobileDifficultySelect) {
+        mobileDifficultySelect.options[0].text = t('easyOption');
+        mobileDifficultySelect.options[1].text = t('normalOption');
+        mobileDifficultySelect.options[2].text = t('hardOption');
+        mobileDifficultySelect.value = state.difficulty;
+      }
+      if (mobileDifficultyClosedLabel) {
+        mobileDifficultyClosedLabel.textContent = difficultyLabel();
+      }
+      refreshMobileSelectDisplay();
+      if (mobileBottomPanel) {
+        mobileBottomPanel.classList.toggle('lang-en', state.lang === 'en');
+        mobileBottomPanel.classList.toggle('lang-zh', state.lang !== 'en');
+      }
+      refreshMobileSelectDisplay();
+      refreshMobileControlLabels();
+      document.getElementById('mobileDonateTitle').textContent = t('donateTitle');
+      document.getElementById('mobileDonateText1').textContent = t('donateText1');
+      document.getElementById('mobileDonateText2').textContent = t('donateText2');
+      document.getElementById('mobileDonateQr').alt = t('donateAlt');
+      if (document.getElementById('shareFallbackTitle')) document.getElementById('shareFallbackTitle').textContent = t('shareFallbackTitle');
+      if (document.getElementById('shareFallbackDesc')) document.getElementById('shareFallbackDesc').textContent = t('shareFallbackDesc');
+      if (shareFallbackCopy) shareFallbackCopy.textContent = t('shareFallbackCopy');
+      if (shareFallbackClose) shareFallbackClose.textContent = t('shareFallbackClose');
+      if (document.getElementById('mobileStartTitle')) document.getElementById('mobileStartTitle').textContent = t('mobileStartTitle');
+      if (document.getElementById('mobileStartDesc')) document.getElementById('mobileStartDesc').textContent = t('mobileStartDesc');
+      if (mobileStartBtn) mobileStartBtn.textContent = t('mobileStartButton');
+      if (mobileStartOverlay) mobileStartOverlay.classList.toggle('show', isTouchMobileLayout() && !state.mobileStarted);
+    }
+
+    async function initAudio() {
+      if (state.muted) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!state.audioCtx) state.audioCtx = new AC();
+      try {
+        if (state.audioCtx.state === 'suspended') {
+          await state.audioCtx.resume();
+        }
+      } catch {}
+    }
+
+    async function unlockAudioFromGesture() {
+      await initAudio();
+      if (!state.audioCtx) return;
+      try {
+        const o = state.audioCtx.createOscillator();
+        const g = state.audioCtx.createGain();
+        g.gain.value = 0.0001;
+        o.connect(g).connect(state.audioCtx.destination);
+        o.start();
+        o.stop(state.audioCtx.currentTime + 0.01);
+      } catch {}
+    }
+
+    langSelect.addEventListener('change', () => {
+      state.lang = langSelect.value;
+      applyLanguage();
+      releaseControlFocus(langSelect);
+    });
+
+    difficultySelect.addEventListener('change', () => {
+      state.difficulty = difficultySelect.value;
+      applyLanguage();
+      releaseControlFocus(difficultySelect);
+    });
+
+    langSelect.addEventListener('keydown', e => {
+      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) {
+        e.stopPropagation();
+      }
+      if (e.key === 'Escape' || e.key === 'Enter') {
+        setTimeout(() => langSelect.blur(), 0);
+      }
+    });
+
+    difficultySelect.addEventListener('keydown', e => {
+      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) {
+        e.stopPropagation();
+      }
+      if (e.key === 'Escape' || e.key === 'Enter') {
+        setTimeout(() => difficultySelect.blur(), 0);
+      }
+    });
+
+
+    mobileDonateBtn.addEventListener('click', () => {
+      unlockAudioFromGesture();
+      mobileDonatePanel.classList.toggle('show');
+    });
+    mobileDonateClose.addEventListener('click', () => {
+      unlockAudioFromGesture();
+      mobileDonatePanel.classList.remove('show');
+    });
+
+    if (shareFallbackClose) shareFallbackClose.addEventListener('click', () => {
+      shareFallback.classList.remove('show');
+    });
+    if (shareFallback) shareFallback.addEventListener('click', e => {
+      if (e.target === shareFallback) shareFallback.classList.remove('show');
+    });
+    if (shareFallbackCopy) shareFallbackCopy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(shareFallbackText.value);
+        showCopyToast(t('copyToastText'));
+        shareFallback.classList.remove('show');
+      } catch (err) {
+      }
+    });
+
+    if (mobileStartBtn) mobileStartBtn.addEventListener('click', async () => {
+      state.mobileStarted = true;
+      await unlockAudioFromGesture();
+      mobileStartOverlay?.classList.remove('show');
+      canvas.focus?.();
+    });
+
+    mobileLangSelect.addEventListener('change', () => {
+      state.lang = mobileLangSelect.value;
+      applyLanguage();
+      canvas.focus?.();
+    });
+    mobileDifficultySelect.addEventListener('change', () => {
+      state.difficulty = mobileDifficultySelect.value;
+      applyLanguage();
+      canvas.focus?.();
+    });
+
+    function togglePauseFromMobile() {
+      if (state.gameOver) return;
+      state.paused = !state.paused;
+      if (state.paused) state.pausedAtMs = performance.now();
+      else if (state.pausedAtMs != null) {
+        state.totalPausedMs += performance.now() - state.pausedAtMs;
+        state.pausedAtMs = null;
+      }
+      refreshMobileControlLabels();
+      canvas.focus?.();
+    }
+
+    function toggleLeverageFromMobile() {
+      if (state.gameOver) return;
+      state.leverageIdx = (state.leverageIdx + 1) % LEVERAGES.length;
+      flash(tf('leverageFlash', { x: currentLeverage() }), '#ffd166');
+      refreshMobileControlLabels();
+      canvas.focus?.();
+    }
+
+    function toggleMuteFromMobile() {
+      state.muted = !state.muted;
+      flash(state.muted ? t('muted') : t('soundOn'), state.muted ? '#9ca3af' : '#57cc99');
+      refreshMobileControlLabels();
+      canvas.focus?.();
+    }
+
+    mobilePauseBtn.addEventListener('click', togglePauseFromMobile);
+    mobilePauseBtn2.addEventListener('click', togglePauseFromMobile);
+    mobileLeverageBtn.addEventListener('click', toggleLeverageFromMobile);
+    mobileLeverageBtn2.addEventListener('click', toggleLeverageFromMobile);
+    mobileMuteBtn.addEventListener('click', toggleMuteFromMobile);
+    mobileMuteBtn2.addEventListener('click', toggleMuteFromMobile);
+    mobileDonateBtn2.addEventListener('click', () => {
+      unlockAudioFromGesture();
+      mobileDonatePanel.classList.toggle('show');
+    });
+    mobileRestartBtn2.addEventListener('click', () => {
+    unlockAudioFromGesture();
+      resetGame();
+      refreshMobileControlLabels();
+      canvas.focus?.();
+    });
+
+    ;[langSelect, difficultySelect].forEach(control => {
+      control.addEventListener('blur', () => canvas.focus?.());
+      control.addEventListener('click', () => {
+        // if user just opens/closes the dropdown without a change, restore game control shortly after
+        setTimeout(() => {
+          if (document.activeElement === control) return;
+          canvas.focus?.();
+        }, 120);
+      });
+      control.addEventListener('pointerup', () => {
+        setTimeout(() => {
+          if (document.activeElement === control) return;
+          canvas.focus?.();
+        }, 120);
+      });
+    });
+
+    canvas.addEventListener('pointerdown', () => canvas.focus());
+    canvas.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+    canvas.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+    addEventListener('keydown', unlockAudioFromGesture, { passive: true });
+    addEventListener('keydown', e => {
+      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) {
+        const ae = document.activeElement;
+        if (ae === langSelect || ae === difficultySelect) {
+          ae.blur();
+          canvas.focus?.();
+        }
+      }
+    }, true);
+
+    addEventListener('pointerdown', initAudio, { once: true });
+    addEventListener('keydown', e => {
+      const k = e.key.toLowerCase();
+      if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code) || ['arrowleft','arrowright','arrowup','arrowdown'].includes(k)) {
+        e.preventDefault();
+      }
+      state.keys[k] = true;
+      if (e.code === 'Space') e.preventDefault();
+      if (k === 'r' && state.gameOver) resetGame();
+      if (k === 'm') state.muted = !state.muted;
+      unlockAudioFromGesture();
+    }, { passive: false });
+    addEventListener('keyup', e => {
+      const k = e.key.toLowerCase();
+      state.keys[k] = false;
+      if (e.code === 'Space') state.pauseLatch = false;
+      if (k === 'x') state.leverageLatch = false;
+    });
+
+    function getCanvasPoint(e) {
+      const rect = canvas.getBoundingClientRect();
+      const sx = canvas.width / rect.width;
+      const sy = canvas.height / rect.height;
+      return {
+        x: (e.clientX - rect.left) * sx,
+        y: (e.clientY - rect.top) * sy
+      };
+    }
+
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function playerRect() {
+      return { x: player.x, y: player.y, w: player.w, h: player.h };
+    }
+
+    function movePlayerToPointer(x, y) {
+      const minCenterX = player.w / 2;
+      const maxCenterX = canvas.width - player.w / 2;
+      const minCenterY = 94 + player.h / 2;
+      const maxCenterY = canvas.height - 24 - player.h / 2;
+      player.x = clamp(x, minCenterX, maxCenterX);
+      player.y = clamp(y, minCenterY, maxCenterY);
+      player.vx = 0;
+      player.vy = 0;
+    }
+
+    function hitShareButton(x, y) {
+      if (!state.gameOver || !state.shareButtons?.length) return null;
+      return state.shareButtons.find(btn => x >= btn.x && x <= btn.x + btn.w && y >= btn.y && y <= btn.y + btn.h) || null;
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      const { x, y } = getCanvasPoint(e);
+      const btn = hitShareButton(x, y);
+      if (btn) {
+        e.preventDefault();
+        shareResult();
+        return;
+      }
+      if ((e.pointerType === 'touch' || e.pointerType === 'pen') && !state.gameOver && !state.paused) {
+        const activationTop = canvas.height - 220;
+        if (y < activationTop) return;
+        e.preventDefault();
+        state.touchActive = true;
+        state.dragPlayerActive = true;
+        state.dragOffsetX = player.w / 2;
+        state.dragOffsetY = player.h / 2;
+        movePlayerToPointer(x, y);
+      }
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      const { x, y } = getCanvasPoint(e);
+      const btn = hitShareButton(x, y);
+      state.hoveredShareButton = btn ? btn.action : null;
+      canvas.style.cursor = btn ? 'pointer' : 'default';
+      if (state.touchActive && state.dragPlayerActive && (e.pointerType === 'touch' || e.pointerType === 'pen') && !state.gameOver && !state.paused) {
+        if (y < canvas.height - 260) return;
+        e.preventDefault();
+        movePlayerToPointer(x, y);
+      }
+    });
+
+    canvas.addEventListener('pointerup', () => {
+      state.touchActive = false;
+      state.dragPlayerActive = false;
+    });
+
+    canvas.addEventListener('pointercancel', () => {
+      state.touchActive = false;
+      state.dragPlayerActive = false;
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      state.hoveredShareButton = null;
+      state.touchActive = false;
+      state.dragPlayerActive = false;
+      canvas.style.cursor = 'default';
+    });
+
+    function tone(freq=440,dur=0.06,type='square',vol=0.03,slide=null){
+      if(state.muted) return;
+      initAudio();
+      const ac=state.audioCtx;
+      if(!ac) return;
+      const o=ac.createOscillator(), g=ac.createGain();
+      o.type=type;
+      o.frequency.setValueAtTime(freq,ac.currentTime);
+      if(slide) o.frequency.linearRampToValueAtTime(slide,ac.currentTime+dur);
+      g.gain.setValueAtTime(vol,ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+dur);
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime+dur);
+    }
+
+    function playCashSound() {
+      tone(620, 0.04, 'triangle', 0.03, 820);
+      setTimeout(() => tone(980, 0.06, 'triangle', 0.025, 1220), 30);
+      setTimeout(() => tone(1320, 0.05, 'sine', 0.018, 1450), 60);
+    }
+
+    function playExplosionSound() {
+      tone(160, 0.08, 'sawtooth', 0.06, 90);
+      setTimeout(() => tone(110, 0.12, 'square', 0.045, 50), 25);
+      setTimeout(() => tone(70, 0.16, 'sawtooth', 0.03, 35), 60);
+    }
+
+    function playSwanSound() {
+      tone(900, 0.05, 'triangle', 0.03, 500);
+      setTimeout(() => tone(220, 0.3, 'sawtooth', 0.06, 40), 40);
+    }
+
+    function flash(text, color='#fff') {
+      state.flashText = text;
+      state.flashColor = color;
+      state.flashTimer = 70;
+    }
+
+    function recalcPnl() {
+      state.pnlPct = ((state.capital - INITIAL_CAPITAL) / INITIAL_CAPITAL) * 100;
+    }
+
+    function endGame(won = false) {
+      if (state.gameOver) return;
+      state.gameOver = true;
+      state.won = won;
+      state.finalElapsedSec = state.elapsedSec;
+      state.paused = false;
+      state.pausedAtMs = null;
+    }
+
+    function resetGame(){
+      state.items=[];
+      state.particles=[];
+      state.frame=0;
+      state.capital=INITIAL_CAPITAL;
+      state.gameOver=false;
+      state.won=false;
+      state.paused=false;
+      state.spawnRate=30;
+      state.combo=0;
+      state.bestCombo=0;
+      state.pnlPct=0;
+      state.pauseLatch=false;
+      state.leverageLatch=false;
+      state.flashTimer=0;
+      state.leverageIdx=0;
+      state.shareButtons = [];
+      state.hoveredShareButton = null;
+      state.touchActive = false;
+      state.dragPlayerActive = false;
+      state.dragOffsetX = 0;
+      state.dragOffsetY = 0;
+      state.startTimeMs = performance.now();
+      state.elapsedSec = 0;
+      state.timeLeft = GAME_DURATION;
+      state.pausedAtMs = null;
+      state.totalPausedMs = 0;
+      state.finalElapsedSec = null;
+      player.x=canvas.width/2;
+      player.y=canvas.height-70;
+      player.vx=0;
+      player.vy=0;
+    }
+
+    function rand(min, max) { return Math.random() * (max - min) + min; }
+
+    function randomMove(kind) {
+      if (kind === 'pump') {
+        const r = Math.random();
+        if (r < 0.35) return rand(2.0, 6.5);
+        if (r < 0.72) return rand(6.5, 12.5);
+        if (r < 0.92) return rand(12.5, 22.0);
+        return rand(22.0, 38.0);
+      }
+      const r = Math.random();
+      if (r < 0.34) return -rand(2.0, 6.5);
+      if (r < 0.72) return -rand(6.5, 13.5);
+      if (r < 0.92) return -rand(13.5, 24.0);
+      return -rand(24.0, 45.0);
+    }
+
+    function spawnItem(){
+      const diff = currentDifficulty();
+      const swanRoll = Math.random();
+      let kind = 'pump';
+      if (swanRoll < diff.swanChance) kind = 'swan';
+      else kind = Math.random() > diff.dumpChance ? 'pump' : 'dump';
+
+      let move = 0;
+      if (kind === 'pump' || kind === 'dump') move = randomMove(kind);
+      const absMove = Math.abs(move);
+      const big = kind === 'swan' || absMove >= 16;
+      const w = kind === 'swan' ? 40 : (big ? 30 : absMove >= 8 ? 25 : 20);
+      const h = kind === 'swan' ? 52 : (big ? 66 : absMove >= 8 ? 50 : 38);
+      state.items.push({
+        x: Math.random()*(canvas.width-70)+35,
+        y: -50,
+        w, h,
+        vy: (kind === 'swan' ? Math.random()*1.2+2.4 + (state.frame/4200) : Math.random()*1.7+2.3 + (state.frame/3600)) * diff.speedMult,
+        kind,
+        move,
+        big
+      });
+    }
+
+    function burst(x,y,color,count=14){
+      for(let i=0;i<count;i++){
+        const a=Math.random()*Math.PI*2, s=Math.random()*3+1;
+        state.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:Math.random()*22+16,color});
+      }
+    }
+
+    function rectHit(a,b){
+      return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
+    }
+
+    function circleRectHit(cx, cy, r, rect) {
+      const closestX = Math.max(rect.x, Math.min(cx, rect.x + rect.w));
+      const closestY = Math.max(rect.y, Math.min(cy, rect.y + rect.h));
+      const dx = cx - closestX;
+      const dy = cy - closestY;
+      return dx * dx + dy * dy <= r * r;
+    }
+
+    function swanHit(item, basket) {
+      const px = item.x;
+      const py = item.y + 6;
+      const parts = [
+        { kind: 'ellipse', x: px + 4, y: py + 12, rx: 34, ry: 18 },   // body
+        { kind: 'ellipse', x: px + 14, y: py + 4, rx: 18, ry: 12 },   // wing hump
+        { kind: 'ellipse', x: px + 10, y: py - 2, rx: 16, ry: 10 },   // upper back / shoulder
+        { kind: 'ellipse', x: px + 18, y: py - 14, rx: 11, ry: 9 },   // neck-head bridge
+        { kind: 'circle', x: px + 22, y: py - 30, r: 10 },            // head
+        { kind: 'circle', x: px + 26, y: py - 40, r: 8 },             // crown / top head
+        { kind: 'circle', x: px + 20, y: py - 46, r: 7 },             // neck crest top
+        { kind: 'circle', x: px + 14, y: py - 40, r: 7 },             // upper neck highest back edge
+        { kind: 'circle', x: px + 18, y: py - 24, r: 8 },             // upper neck front
+        { kind: 'circle', x: px + 14, y: py - 18, r: 9 },             // upper neck
+        { kind: 'circle', x: px + 11, y: py - 12, r: 9 },             // neck mid-upper
+        { kind: 'circle', x: px + 8, y: py - 6, r: 9 },               // mid neck
+        { kind: 'circle', x: px + 6, y: py + 0, r: 9 },               // lower neck
+        { kind: 'circle', x: px + 4, y: py + 6, r: 8 },               // lower neck root
+        { kind: 'ellipse', x: px + 34, y: py + 10, rx: 12, ry: 9 },   // tail cluster
+        { kind: 'ellipse', x: px + 34, y: py + 18, rx: 10, ry: 7 },   // lower tail
+      ];
+
+      for (const part of parts) {
+        if (part.kind === 'circle') {
+          if (circleRectHit(part.x, part.y, part.r, basket)) return true;
+        } else {
+          const samples = [
+            [0, 0], [part.rx, 0], [-part.rx, 0], [0, part.ry], [0, -part.ry],
+            [part.rx * 0.66, part.ry * 0.5], [part.rx * 0.66, -part.ry * 0.5],
+            [-part.rx * 0.66, part.ry * 0.5], [-part.rx * 0.66, -part.ry * 0.5]
+          ];
+          for (const [ox, oy] of samples) {
+            const nx = part.x + ox;
+            const ny = part.y + oy;
+            if (nx >= basket.x && nx <= basket.x + basket.w && ny >= basket.y && ny <= basket.y + basket.h) return true;
+          }
+          const box = { x: part.x - part.rx, y: part.y - part.ry, w: part.rx * 2, h: part.ry * 2 };
+          if (rectHit(box, basket)) return true;
+        }
+      }
+      return false;
+    }
+
+    function applyMove(move) {
+      const effective = move * currentLeverage();
+      state.capital = state.capital * (1 + effective / 100);
+      if (!isFinite(state.capital) || state.capital < 0.005) state.capital = 0;
+      recalcPnl();
+      if (state.capital <= 0) endGame(false);
+      return effective;
+    }
+
+    function applySwan() {
+      const swanMove = -50;
+      const effective = swanMove * currentLeverage();
+      state.capital = state.capital * (1 + effective / 100);
+      if (!isFinite(state.capital) || state.capital < 0.005) state.capital = 0;
+      if (state.capital < 0) state.capital = 0;
+      recalcPnl();
+      if (state.capital <= 0) endGame(false);
+      return effective;
+    }
+
+    function handlePauseToggle() {
+      const pressingSpace = !!state.keys[' '];
+      if (pressingSpace && !state.pauseLatch && !state.gameOver) {
+        if (!state.paused) {
+          state.paused = true;
+          state.pausedAtMs = performance.now();
+        } else {
+          state.paused = false;
+          if (state.pausedAtMs != null) {
+            state.totalPausedMs += performance.now() - state.pausedAtMs;
+            state.pausedAtMs = null;
+          }
+        }
+        state.pauseLatch = true;
+      }
+    }
+
+    function handleLeverageToggle() {
+      const pressingX = !!state.keys['x'];
+      if (pressingX && !state.leverageLatch) {
+        state.leverageIdx = (state.leverageIdx + 1) % LEVERAGES.length;
+        state.leverageLatch = true;
+        flash(tf('leverageFlash', { x: currentLeverage() }), '#ffd166');
+        tone(480, 0.05, 'square', 0.03, 700);
+      }
+    }
+
+    function updatePlayer() {
+      const left = state.keys['arrowleft'] || state.keys['a'];
+      const right = state.keys['arrowright'] || state.keys['d'];
+      const up = state.keys['arrowup'] || state.keys['w'];
+      const down = state.keys['arrowdown'] || state.keys['s'];
+      const boosting = state.keys['shift'];
+
+      const maxSpeedX = boosting ? player.boostMaxSpeedX : player.maxSpeedX;
+      const maxSpeedY = boosting ? player.boostMaxSpeedY : player.maxSpeedY;
+      const accelX = boosting ? player.accelX * 1.45 : player.accelX;
+      const accelY = boosting ? player.accelY * 1.45 : player.accelY;
+
+      if (left && !right) player.vx -= accelX;
+      else if (right && !left) player.vx += accelX;
+      else player.vx *= player.frictionX;
+
+      if (up && !down) player.vy -= accelY;
+      else if (down && !up) player.vy += accelY;
+      else player.vy *= player.frictionY;
+
+      if (player.vx > maxSpeedX) player.vx = maxSpeedX;
+      if (player.vx < -maxSpeedX) player.vx = -maxSpeedX;
+      if (player.vy > maxSpeedY) player.vy = maxSpeedY;
+      if (player.vy < -maxSpeedY) player.vy = -maxSpeedY;
+      if (Math.abs(player.vx) < 0.08) player.vx = 0;
+      if (Math.abs(player.vy) < 0.08) player.vy = 0;
+
+      player.x += player.vx;
+      player.y += player.vy;
+
+      const minY = canvas.height - 150;
+      const maxY = canvas.height - 38;
+
+      if (player.x < player.w/2) { player.x = player.w/2; player.vx = 0; }
+      if (player.x > canvas.width-player.w/2) { player.x = canvas.width-player.w/2; player.vx = 0; }
+      if (player.y < minY) { player.y = minY; player.vy = 0; }
+      if (player.y > maxY) { player.y = maxY; player.vy = 0; }
+    }
+
+    function update(){
+      handlePauseToggle();
+      handleLeverageToggle();
+      if (state.startTimeMs == null) state.startTimeMs = performance.now();
+      const nowMs = performance.now();
+      const pausedSoFar = state.totalPausedMs + (state.paused && state.pausedAtMs != null ? (nowMs - state.pausedAtMs) : 0);
+      state.elapsedSec = Math.floor((nowMs - state.startTimeMs - pausedSoFar) / 1000);
+      state.timeLeft = Math.max(0, GAME_DURATION - state.elapsedSec);
+      if ((isTouchMobileLayout() && !state.mobileStarted) || state.gameOver || state.paused) return;
+      state.frame++;
+      if (state.flashTimer > 0) state.flashTimer--;
+
+      if (state.timeLeft <= 0) {
+        endGame(true);
+        return;
+      }
+
+      updatePlayer();
+
+      if(state.frame % state.spawnRate === 0) spawnItem();
+      if(state.frame % 460 === 0 && state.spawnRate > 14) state.spawnRate--;
+
+      state.stars.forEach(s => { s.y += s.v; if(s.y>canvas.height){ s.y=-4; s.x=Math.random()*canvas.width; } });
+      state.items.forEach(it => it.y += it.vy);
+      state.particles.forEach(p => { p.x+=p.vx; p.y+=p.vy; p.life--; });
+
+      const basket = { x: player.x - player.w/2, y: player.y - player.h/2, w: player.w, h: player.h };
+
+      for(let i=state.items.length-1;i>=0;i--){
+        const it = state.items[i];
+        const box = { x: it.x-it.w/2, y: it.y-it.h/2, w: it.w, h: it.h };
+        const hit = it.kind === 'swan' ? swanHit(it, basket) : rectHit(box, basket);
+        if(hit){
+          if(it.kind==='swan'){
+            applySwan();
+            state.combo = 0;
+            burst(it.x,it.y,'#111', 42);
+            playSwanSound();
+            flash(t('swanFlash'), '#ff595e');
+          } else {
+            const effective = applyMove(it.move);
+            if(it.kind==='pump'){
+              state.combo++;
+              state.bestCombo = Math.max(state.bestCombo, state.combo);
+              burst(it.x,it.y,'#57cc99', it.big ? 26 : 14);
+              playCashSound();
+              flash(`${effective >= 0 ? '+' : ''}${effective.toFixed(1)}%`, '#57cc99');
+            } else {
+              state.combo = 0;
+              burst(it.x,it.y,'#ff595e', it.big ? 28 : 16);
+              playExplosionSound();
+              flash(`${effective.toFixed(1)}%`, '#ff595e');
+            }
+          }
+          state.items.splice(i,1);
+        } else if(it.y - it.h/2 > canvas.height){
+          if(it.kind==='pump') state.combo = 0;
+          state.items.splice(i,1);
+        }
+      }
+
+      state.particles = state.particles.filter(p => p.life > 0);
+    }
+
+    function drawKline(x,y,w,h,kind,move,big=false){
+      if (kind === 'swan') {
+        ctx.save();
+        ctx.translate(x, y + 6);
+
+        // glow + water
+        ctx.shadowColor = 'rgba(255,77,109,0.28)';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = 'rgba(120,170,220,0.16)';
+        ctx.beginPath();
+        ctx.ellipse(-2, 28, 38, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // main body - fuller side silhouette like the reference
+        ctx.fillStyle = '#111217';
+        ctx.beginPath();
+        ctx.moveTo(-26, 12);
+        ctx.quadraticCurveTo(-20, -2, 4, -4);
+        ctx.quadraticCurveTo(26, -6, 36, 8);
+        ctx.quadraticCurveTo(38, 18, 30, 26);
+        ctx.quadraticCurveTo(12, 34, -10, 30);
+        ctx.quadraticCurveTo(-28, 28, -30, 18);
+        ctx.quadraticCurveTo(-30, 14, -26, 12);
+        ctx.closePath();
+        ctx.fill();
+
+        // wing texture hump
+        ctx.fillStyle = '#1d1e25';
+        ctx.beginPath();
+        ctx.moveTo(-2, 6);
+        ctx.quadraticCurveTo(10, -10, 26, 0);
+        ctx.quadraticCurveTo(26, 16, 10, 18);
+        ctx.quadraticCurveTo(0, 14, -2, 6);
+        ctx.closePath();
+        ctx.fill();
+
+        // layered feather arcs
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < 4; i++) {
+          const ox = 2 + i * 6;
+          const oy = 6 + (i % 2) * 4;
+          ctx.beginPath();
+          ctx.arc(ox, oy, 7, 5.2, 0.8);
+          ctx.stroke();
+        }
+
+        // tail feathers - triple upward tips
+        ctx.fillStyle = '#181920';
+        ctx.beginPath();
+        ctx.moveTo(24, 10);
+        ctx.quadraticCurveTo(36, 2, 38, -6);
+        ctx.quadraticCurveTo(42, 4, 34, 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(28, 14);
+        ctx.quadraticCurveTo(42, 10, 46, 2);
+        ctx.quadraticCurveTo(46, 12, 36, 18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(26, 18);
+        ctx.quadraticCurveTo(38, 20, 42, 14);
+        ctx.quadraticCurveTo(40, 24, 30, 24);
+        ctx.closePath();
+        ctx.fill();
+
+        // neck - longer elegant S curve
+        ctx.strokeStyle = '#111217';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-2, 4);
+        ctx.bezierCurveTo(-2, -8, -6, -24, 0, -38);
+        ctx.bezierCurveTo(8, -56, 22, -60, 30, -52);
+        ctx.bezierCurveTo(36, -46, 34, -34, 24, -30);
+        ctx.stroke();
+
+        // head
+        ctx.fillStyle = '#111217';
+        ctx.beginPath();
+        ctx.ellipse(22, -30, 9, 7, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        // red beak
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(29, -31);
+        ctx.lineTo(42, -28);
+        ctx.lineTo(30, -22);
+        ctx.closePath();
+        ctx.fill();
+
+        // eye
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(19, -31, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // badge below
+        ctx.fillStyle = '#ff4d6d';
+        ctx.beginPath();
+        ctx.roundRect(-30, 40, 60, 22, 7);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('-50%', 0, 56);
+
+        ctx.restore();
+        ctx.textAlign = 'left';
+        return;
+      }
+      const isUp = kind==='pump';
+      const color = isUp ? '#57cc99' : '#ff595e';
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2;
+      const bodyH = big ? h*0.68 : h*0.56;
+      const bodyW = w*0.6;
+      const topY = y - bodyH/2;
+      ctx.beginPath();
+      ctx.moveTo(x, y - h/2);
+      ctx.lineTo(x, topY);
+      ctx.moveTo(x, topY + bodyH);
+      ctx.lineTo(x, y + h/2);
+      ctx.stroke();
+      ctx.fillRect(x-bodyW/2, topY, bodyW, bodyH);
+      ctx.fillStyle = '#ffffffdd';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      const label = `${move > 0 ? '+' : ''}${move.toFixed(1)}%`;
+      ctx.fillText(label, x, y + 4);
+      ctx.textAlign = 'left';
+    }
+
+    function drawBasket(){
+      ctx.save();
+      ctx.translate(player.x, player.y);
+      const tilt = Math.max(-0.22, Math.min(0.22, player.vx / 24));
+      ctx.rotate(tilt);
+      ctx.fillStyle = '#f7931a';
+      ctx.fillRect(-player.w/2, -player.h/2, player.w, player.h);
+      ctx.fillStyle = '#fff3c4';
+      ctx.fillRect(-player.w/2 + 8, -player.h/2 - 8, player.w - 16, 8);
+      ctx.fillStyle = '#111';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('BTC', 0, 4);
+      ctx.restore();
+      ctx.textAlign = 'left';
+    }
+
+    function drawTopPanels() {
+      ctx.fillStyle='#fff';
+      ctx.font='bold 23px sans-serif';
+      ctx.fillText(`${t('capital')}: ${formatCapital(state.capital)} ${t('currencyUnit')}`, 16, 34);
+      ctx.fillStyle = state.timeLeft <= 15 ? '#ff595e' : '#84c5ff';
+      ctx.font='bold 18px sans-serif';
+      ctx.fillText(`${t('timeLeft')}: ${state.timeLeft}s`, 16, 60);
+      ctx.fillStyle = state.pnlPct >= 0 ? '#57cc99' : '#ff595e';
+      ctx.font='bold 16px sans-serif';
+      ctx.fillText(`${t('pnl')} ${state.pnlPct >= 0 ? '+' : ''}${state.pnlPct.toFixed(2)}%`, 16, 86);
+      ctx.fillStyle='#f7931a';
+      ctx.fillText(`${t('combo')}: ${state.combo}`, 16, 112);
+      ctx.fillText(`${t('bestCombo')}: ${state.bestCombo}`, 16, 136);
+      ctx.fillStyle=state.muted ? '#aaa' : '#57cc99';
+      ctx.fillText(state.muted ? t('muted') : t('soundOn'), 16, 160);
+      ctx.fillStyle=state.paused ? '#ffd166' : '#9ca3af';
+      ctx.fillText(state.paused ? t('paused') : t('running'), 16, 184);
+
+      const x = canvas.width - 144;
+      const y = 18;
+      const w = 122;
+      const h = 112;
+      ctx.fillStyle = 'rgba(255,255,255,.06)';
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = 'rgba(255,255,255,.12)';
+      ctx.strokeRect(x, y, w, h);
+      ctx.fillStyle = '#c7d2fe';
+      ctx.font = '12px sans-serif';
+      ctx.fillText(t('totalPnl'), x + 12, y + 20);
+      ctx.fillStyle = state.pnlPct >= 0 ? '#57cc99' : '#ff595e';
+      ctx.font = 'bold 24px sans-serif';
+      const pnlText = `${state.pnlPct >= 0 ? '+' : ''}${state.pnlPct.toFixed(2)}%`;
+      ctx.fillText(pnlText, x + 12, y + 48);
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '11px sans-serif';
+      ctx.fillText(t('initialCapital'), x + 12, y + 66);
+      ctx.fillStyle = '#ffd166';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText(`${currentLeverage()}x`, x + 12, y + 92);
+      ctx.fillStyle = '#c7d2fe';
+      ctx.font = '12px sans-serif';
+      ctx.fillText(t('leverageNow'), x + 52, y + 92);
+    }
+
+    function drawPauseBadge() {
+      if (!state.paused || state.gameOver) return;
+      ctx.fillStyle='rgba(0,0,0,.46)';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle='#fff';
+      ctx.textAlign='center';
+      ctx.font='bold 38px sans-serif';
+      ctx.fillText(t('pauseTitle'), canvas.width/2, canvas.height/2 - 10);
+      ctx.font='18px sans-serif';
+      ctx.fillText(t('pauseResume'), canvas.width/2, canvas.height/2 + 24);
+      ctx.textAlign='left';
+    }
+
+    function drawFlashText() {
+      if (state.flashTimer <= 0 || !state.flashText) return;
+      ctx.save();
+      ctx.globalAlpha = Math.min(state.flashTimer / 70, 1);
+      ctx.fillStyle = state.flashColor || '#fff';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(state.flashText, canvas.width / 2, 200);
+      ctx.restore();
+      ctx.textAlign = 'left';
+    }
+
+    function drawDeliveryMeme(cx, cy, scale = 0.8) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+
+      // wheels
+      ctx.strokeStyle = '#20242d';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(-78, 46, 24, 0, Math.PI * 2);
+      ctx.arc(56, 46, 24, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = '#8b949e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(-78, 46, 11, 0, Math.PI * 2);
+      ctx.arc(56, 46, 11, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // scooter body
+      ctx.fillStyle = '#f7c948';
+      ctx.beginPath();
+      ctx.moveTo(-98, 28);
+      ctx.lineTo(-28, 28);
+      ctx.quadraticCurveTo(-6, 28, 8, 12);
+      ctx.lineTo(30, 12);
+      ctx.lineTo(50, 38);
+      ctx.lineTo(-86, 38);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#9a6b00';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // deck and head
+      ctx.strokeStyle = '#30363d';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-48, 10);
+      ctx.lineTo(6, 10);
+      ctx.lineTo(28, -8);
+      ctx.moveTo(-8, 10);
+      ctx.lineTo(-16, -18);
+      ctx.lineTo(8, -18);
+      ctx.stroke();
+
+      // delivery box
+      ctx.fillStyle = '#ffd84d';
+      ctx.fillRect(4, -32, 56, 34);
+      ctx.strokeStyle = '#9a6b00';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(4, -32, 56, 34);
+      ctx.fillStyle = '#4a3a00';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('外卖', 32, -11);
+
+      // rider head
+      ctx.fillStyle = '#ffe0bd';
+      ctx.beginPath();
+      ctx.arc(-22, -58, 14, 0, Math.PI * 2);
+      ctx.fill();
+
+      // helmet (inspired yellow delivery helmet, not exact brand copy)
+      ctx.fillStyle = '#ffd84d';
+      ctx.beginPath();
+      ctx.arc(-22, -61, 18, Math.PI, 0);
+      ctx.lineTo(-4, -56);
+      ctx.lineTo(-40, -56);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#9a6b00';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#4a3a00';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillText('骑手', -22, -61);
+
+      // body / jacket
+      ctx.fillStyle = '#ffd84d';
+      ctx.beginPath();
+      ctx.roundRect(-42, -44, 38, 42, 8);
+      ctx.fill();
+      ctx.strokeStyle = '#9a6b00';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#4a3a00';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('配送', -23, -22);
+
+      // arms & legs
+      ctx.strokeStyle = '#2b2f36';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-36, -28);
+      ctx.lineTo(-58, -12);
+      ctx.moveTo(-10, -28);
+      ctx.lineTo(4, -4);
+      ctx.moveTo(-32, -2);
+      ctx.lineTo(-40, 18);
+      ctx.moveTo(-12, -2);
+      ctx.lineTo(-6, 18);
+      ctx.stroke();
+
+      ctx.restore();
+      ctx.textAlign = 'left';
+    }
+
+    function drawFastFoodMeme(cx, cy, scale = 0.82) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+
+      // tray
+      ctx.fillStyle = '#d64545';
+      ctx.fillRect(-112, 42, 224, 12);
+      ctx.strokeStyle = '#7a1f1f';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(-112, 42, 224, 12);
+
+      // burger box / counter vibe
+      ctx.fillStyle = '#f5c84b';
+      ctx.fillRect(28, -8, 56, 38);
+      ctx.strokeStyle = '#8d6400';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(28, -8, 56, 38);
+      ctx.fillStyle = '#5b3a00';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(t('fastFoodName') || 'BURGR', 56, 15);
+
+      // hat (inspired fast-food uniform style)
+      ctx.fillStyle = '#d64545';
+      ctx.beginPath();
+      ctx.moveTo(-38, -76);
+      ctx.quadraticCurveTo(-6, -98, 28, -74);
+      ctx.lineTo(18, -60);
+      ctx.quadraticCurveTo(-6, -76, -32, -58);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#7a1f1f';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // yellow arch-like motif (inspired, not exact logo)
+      ctx.strokeStyle = '#ffd84d';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-8, -74);
+      ctx.quadraticCurveTo(-2, -88, 4, -74);
+      ctx.moveTo(4, -74);
+      ctx.quadraticCurveTo(10, -88, 16, -74);
+      ctx.stroke();
+
+      // head
+      ctx.fillStyle = '#ffe0bd';
+      ctx.beginPath();
+      ctx.arc(-10, -48, 15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // body / uniform
+      ctx.fillStyle = '#d64545';
+      ctx.beginPath();
+      ctx.roundRect(-38, -28, 56, 52, 10);
+      ctx.fill();
+      ctx.strokeStyle = '#7a1f1f';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // apron
+      ctx.fillStyle = '#f5c84b';
+      ctx.fillRect(-20, -8, 30, 28);
+      ctx.strokeStyle = '#8d6400';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-20, -8, 30, 28);
+      ctx.fillStyle = '#5b3a00';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillText(t('fastFoodApron') || 'CREW', -5, 9);
+
+      // arms and legs
+      ctx.strokeStyle = '#2b2f36';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-34, -10); ctx.lineTo(-64, 8);
+      ctx.moveTo(14, -10); ctx.lineTo(42, 2);
+      ctx.moveTo(-20, 24); ctx.lineTo(-26, 50);
+      ctx.moveTo(2, 24); ctx.lineTo(8, 50);
+      ctx.stroke();
+
+      // fries / burger props
+      ctx.fillStyle = '#f04e4e';
+      ctx.fillRect(-88, -4, 28, 24);
+      ctx.fillStyle = '#ffd84d';
+      for (let i = 0; i < 4; i++) ctx.fillRect(-85 + i*6, -16 - (i%2)*4, 4, 14 + (i%2)*4);
+      ctx.fillStyle = '#b87333';
+      ctx.beginPath();
+      ctx.arc(88, 12, 14, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = '#5fbf5f';
+      ctx.fillRect(74, 10, 28, 4);
+      ctx.fillStyle = '#7b3f00';
+      ctx.fillRect(74, 14, 28, 5);
+      ctx.fillStyle = '#d9a441';
+      ctx.beginPath();
+      ctx.arc(88, 21, 14, 0, Math.PI);
+      ctx.fill();
+
+      ctx.restore();
+      ctx.textAlign = 'left';
+    }
+
+    function draw(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      state.stars.forEach(s => {
+        ctx.fillStyle='rgba(255,255,255,.8)';
+        ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
+      });
+
+      state.items.forEach(it => drawKline(it.x,it.y,it.w,it.h,it.kind,it.move,it.big));
+      state.particles.forEach(p => {
+        ctx.globalAlpha=Math.max(p.life/35,0);
+        ctx.fillStyle=p.color;
+        ctx.beginPath(); ctx.arc(p.x,p.y,2.3,0,Math.PI*2); ctx.fill();
+        ctx.globalAlpha=1;
+      });
+
+      if(!state.gameOver) drawBasket();
+      if (!state.gameOver) {
+        drawTopPanels();
+        drawFlashText();
+      }
+
+      if(state.gameOver){
+        ctx.fillStyle='rgba(0,0,0,.72)';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+
+        const panelW = canvas.width - 44;
+        const panelH = state.lang === 'en' ? 590 : 560;
+        const panelX = (canvas.width - panelW) / 2;
+        const panelY = (canvas.height - panelH) / 2;
+        ctx.fillStyle = 'rgba(12,16,28,.94)';
+        ctx.fillRect(panelX, panelY, panelW, panelH);
+        ctx.strokeStyle = 'rgba(255,255,255,.12)';
+        ctx.strokeRect(panelX, panelY, panelW, panelH);
+
+        const centerX = canvas.width / 2;
+        ctx.textAlign='center';
+        ctx.fillStyle='#fff';
+        ctx.font='bold 32px sans-serif';
+        ctx.fillText(state.won ? t('gameOverWin') : t('gameOverLose'), centerX, panelY + 54);
+
+        const statTop = panelY + 96;
+        const statGap = 34;
+        ctx.font='20px sans-serif';
+        ctx.fillStyle='#dbe4ff';
+        ctx.fillText(`${t('finalCapital')}：${formatCapital(state.capital)} ${t('currencyUnit')}`, centerX, statTop);
+        ctx.fillStyle = state.pnlPct >= 0 ? '#57cc99' : '#ff595e';
+        ctx.fillText(`${t('totalPnl')}：${state.pnlPct >= 0 ? '+' : ''}${state.pnlPct.toFixed(2)}%`, centerX, statTop + statGap);
+        ctx.fillStyle='#84c5ff';
+        const finalSec = state.finalElapsedSec ?? state.elapsedSec;
+        ctx.fillText(`${t('survivalTime')}：${finalSec}s / ${GAME_DURATION}s`, centerX, statTop + statGap * 2);
+        ctx.fillStyle='#ffd166';
+        ctx.fillText(`${t('finalLeverage')}：${currentLeverage()}x`, centerX, statTop + statGap * 3);
+        ctx.fillStyle='#dbe4ff';
+        ctx.fillText(`${t('bestComboLabel')}：${state.bestCombo}`, centerX, statTop + statGap * 4);
+
+        ctx.font='19px sans-serif';
+        ctx.fillStyle = state.won ? '#57cc99' : '#ffd166';
+        ctx.fillText(state.won ? t('winMsg') : t('loseMsg'), centerX, panelY + (state.lang === 'en' ? 308 : 300), panelW - 58);
+
+        if (!state.won) {
+          if (state.lang === 'en') drawFastFoodMeme(centerX, panelY + 392, 0.78);
+          else drawDeliveryMeme(centerX, panelY + 378, 0.78);
+        }
+
+        const btnY = panelY + panelH - (state.lang === 'en' ? 118 : 108);
+        const btnH = 42;
+        const btnW = state.lang === 'en' ? 148 : 168;
+        const btnX = centerX - btnW / 2;
+        state.shareButtons = [
+          { x: btnX, y: btnY, w: btnW, h: btnH, action: 'share' }
+        ];
+        for (const btn of state.shareButtons) {
+          const hovered = state.hoveredShareButton === btn.action;
+          ctx.save();
+          ctx.fillStyle = hovered ? 'rgba(247,147,26,.26)' : 'rgba(255,255,255,.10)';
+          ctx.beginPath();
+          ctx.roundRect(btn.x, btn.y, btn.w, btn.h, 14);
+          ctx.fill();
+          ctx.strokeStyle = hovered ? 'rgba(255,208,122,.96)' : 'rgba(255,255,255,.20)';
+          ctx.lineWidth = hovered ? 2 : 1;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.roundRect(btn.x + 2, btn.y + 2, btn.w - 4, btn.h/2, 12);
+          ctx.fillStyle = hovered ? 'rgba(255,214,140,.12)' : 'rgba(255,255,255,.05)';
+          ctx.fill();
+          ctx.fillStyle = hovered ? '#fff8ea' : '#edf4ff';
+          ctx.font = state.lang === 'en' ? '700 13.5px "SF Pro Display", "Segoe UI", sans-serif' : '600 14px "SF Pro Display", "Segoe UI", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(t('shareButton'), btn.x + btn.w / 2, btn.y + btn.h / 2 + 0.5);
+          ctx.textBaseline = 'alphabetic';
+          ctx.restore();
+        }
+        if (!isTouchMobileLayout()) {
+          ctx.fillStyle='rgba(229,237,249,.92)';
+          ctx.font='600 16px "SF Pro Display", "Segoe UI", sans-serif';
+          ctx.fillText(t('restartTip'), centerX - (state.lang === 'en' ? 34 : 16), panelY + panelH - 18, panelW - (state.lang === 'en' ? 138 : 92));
+          ctx.textAlign='left';
+        }
+      } else {
+        state.shareButtons = [];
+      }
+
+      drawPauseBadge();
+    }
+
+    function loop(){ update(); draw(); requestAnimationFrame(loop); }
+    applyLanguage();
+    recalcPnl();
+    setTimeout(() => canvas.focus(), 0);
+    loop();
+  </script>
+</body>
+</html>
